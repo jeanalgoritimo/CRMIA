@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Configurações - CRM Executivo</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="estilos.css" rel="stylesheet">
+</head>
+<body>
+  <div class="d-flex">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a class="logo-link" href="CRM.html">
+          <div class="logo-mark"><i class="bi bi-speedometer2"></i></div>
+          <div>
+            <div class="fw-bold">CRM</div>
+            <small class="text-muted">Inteligência Executiva</small>
+          </div>
+        </a>
+      </div>
+      <nav class="nav flex-column p-3">
+        <a class="nav-link" href="CRM.html"><i class="bi bi-house-door"></i>Dashboard</a>
+        <a class="nav-link" href="clientes.html"><i class="bi bi-people"></i>Clientes</a>
+        <a class="nav-link" href="oportunidades.html"><i class="bi bi-graph-up"></i>Oportunidades</a>
+        <a class="nav-link" href="atividades.html"><i class="bi bi-calendar-check"></i>Atividades</a>
+        <a class="nav-link" href="negocios.html"><i class="bi bi-kanban"></i>Negócios</a>
+        <a class="nav-link" href="emails.html"><i class="bi bi-envelope"></i>Emails</a>
+        <a class="nav-link" href="relatorios.html"><i class="bi bi-bar-chart"></i>Relatórios</a>
+        <a class="nav-link" href="configuracoes.html"><i class="bi bi-gear"></i>Configurações</a>
+      </nav>
+    </aside>
+    <div class="flex-grow-1 min-vh-100">
+      <header class="topbar position-relative">
+        <div class="search-box position-relative w-100 me-3">
+          <input id="globalSearch" type="search" class="form-control" placeholder="Buscar clientes, oportunidades, negócios..." autocomplete="off">
+          <div id="searchResults"></div>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+          <button id="toggleMenu" class="btn btn-sm btn-outline-light"><i class="bi bi-list"></i></button>
+          <button class="btn btn-brand btn-sm"><i class="bi bi-save"></i> Salvar</button>
+          <button class="btn btn-outline-light btn-sm"><i class="bi bi-bell"></i></button>
+          <div class="avatar-circle">GM</div>
+        </div>
+      </header>
+      <main class="p-4">
+        <div class="mb-4">
+          <h3>Central de Controle</h3>
+          <p class="text-muted mb-0">Personalize o CRM, edite seu perfil e ajuste as etapas do seu funil de vendas.</p>
+        </div>
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <div class="card-glass p-4">
+              <h5>Perfil do usuário</h5>
+              <form id="perfilForm" class="row g-3 needs-validation" novalidate>
+                <div class="col-12">
+                  <label class="form-label">Nome</label>
+                  <input type="text" name="nome" class="form-control" required>
+                  <div class="invalid-feedback">Informe seu nome.</div>
+                </div>
+                <div class="col-12">
+                  <label class="form-label">Email profissional</label>
+                  <input type="email" name="email" class="form-control" required>
+                  <div class="invalid-feedback">Informe seu email.</div>
+                </div>
+                <div class="col-12 text-end">
+                  <button type="submit" class="btn btn-brand">Salvar perfil</button>
+                </div>
+              </form>
+            </div>
+          </div>
+          <div class="col-lg-6">
+            <div class="card-glass p-4">
+              <h5>Etapas do funil</h5>
+              <form id="funilForm" class="row g-3 needs-validation" novalidate>
+                <div class="col-12">
+                  <label class="form-label">Etapa 1</label>
+                  <input type="text" name="etapa1" class="form-control" required>
+                  <div class="invalid-feedback">Informe a etapa 1.</div>
+                </div>
+                <div class="col-12">
+                  <label class="form-label">Etapa 2</label>
+                  <input type="text" name="etapa2" class="form-control" required>
+                  <div class="invalid-feedback">Informe a etapa 2.</div>
+                </div>
+                <div class="col-12">
+                  <label class="form-label">Etapa 3</label>
+                  <input type="text" name="etapa3" class="form-control" required>
+                  <div class="invalid-feedback">Informe a etapa 3.</div>
+                </div>
+                <div class="col-12 text-end">
+                  <button type="submit" class="btn btn-brand">Salvar funil</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+        <div class="card-glass p-4 mt-4">
+          <h5>Preferências de tema</h5>
+          <div class="form-check form-switch mt-3">
+            <input class="form-check-input" type="checkbox" id="themeSwitch">
+            <label class="form-check-label" for="themeSwitch">Modo claro / escuro</label>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+  <script src="db.js"></script>
+  <script src="tema.js"></script>
+  <script src="menu.js"></script>
+  <script src="modals.js"></script>
+  <script src="app.js"></script>
+  <script>
+    const loadProfile = () => {
+      const stored = JSON.parse(localStorage.getItem('crmProfile') || '{}');
+      const form = document.getElementById('perfilForm');
+      if (!form) return;
+      form.nome.value = stored.nome || 'Gestor Executivo';
+      form.email.value = stored.email || 'executivo@empresa.com';
+    };
+
+    const loadFunnel = () => {
+      const stored = JSON.parse(localStorage.getItem('crmFunnel') || '{}');
+      const form = document.getElementById('funilForm');
+      if (!form) return;
+      form.etapa1.value = stored.etapa1 || 'Prospecção';
+      form.etapa2.value = stored.etapa2 || 'Proposta';
+      form.etapa3.value = stored.etapa3 || 'Negociação';
+    };
+
+    document.getElementById('perfilForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const form = event.target;
+      form.classList.add('was-validated');
+      if (!form.checkValidity()) return;
+      localStorage.setItem('crmProfile', JSON.stringify({ nome: form.nome.value, email: form.email.value }));
+    });
+
+    document.getElementById('funilForm').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const form = event.target;
+      form.classList.add('was-validated');
+      if (!form.checkValidity()) return;
+      localStorage.setItem('crmFunnel', JSON.stringify({ etapa1: form.etapa1.value, etapa2: form.etapa2.value, etapa3: form.etapa3.value }));
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadProfile();
+      loadFunnel();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Atividades - CRM Executivo</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="estilos.css" rel="stylesheet">
+</head>
+<body>
+  <div class="d-flex">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a class="logo-link" href="CRM.html">
+          <div class="logo-mark"><i class="bi bi-speedometer2"></i></div>
+          <div>
+            <div class="fw-bold">CRM</div>
+            <small class="text-muted">Inteligência Executiva</small>
+          </div>
+        </a>
+      </div>
+      <nav class="nav flex-column p-3">
+        <a class="nav-link" href="CRM.html"><i class="bi bi-house-door"></i>Dashboard</a>
+        <a class="nav-link" href="clientes.html"><i class="bi bi-people"></i>Clientes</a>
+        <a class="nav-link" href="oportunidades.html"><i class="bi bi-graph-up"></i>Oportunidades</a>
+        <a class="nav-link" href="atividades.html"><i class="bi bi-calendar-check"></i>Atividades</a>
+        <a class="nav-link" href="negocios.html"><i class="bi bi-kanban"></i>Negócios</a>
+        <a class="nav-link" href="emails.html"><i class="bi bi-envelope"></i>Emails</a>
+        <a class="nav-link" href="relatorios.html"><i class="bi bi-bar-chart"></i>Relatórios</a>
+        <a class="nav-link" href="configuracoes.html"><i class="bi bi-gear"></i>Configurações</a>
+      </nav>
+    </aside>
+    <div class="flex-grow-1 min-vh-100">
+      <header class="topbar position-relative">
+        <div class="search-box position-relative w-100 me-3">
+          <input id="globalSearch" type="search" class="form-control" placeholder="Buscar clientes, oportunidades, negócios..." autocomplete="off">
+          <div id="searchResults"></div>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+          <button id="toggleMenu" class="btn btn-sm btn-outline-light"><i class="bi bi-list"></i></button>
+          <button type="button" class="btn btn-brand btn-sm" data-bs-toggle="modal" data-bs-target="#atividadeModal"><i class="bi bi-plus-lg"></i> Nova atividade</button>
+          <button class="btn btn-outline-light btn-sm"><i class="bi bi-bell"></i></button>
+          <div class="avatar-circle">GM</div>
+        </div>
+      </header>
+      <main class="p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <div>
+            <h3>Central de Compromissos</h3>
+            <p class="text-muted mb-0">Organize ligações, reuniões, emails e follow-ups em um único painel.</p>
+          </div>
+          <button class="btn btn-outline-light" data-bs-toggle="modal" data-bs-target="#atividadeModal"><i class="bi bi-plus-lg"></i> Nova atividade</button>
+        </div>
+        <div class="card-glass p-4">
+          <ul class="nav nav-tabs mb-4" id="atividadesTab" role="tablist">
+            <li class="nav-item" role="presentation"><button class="nav-link active" id="tab-call" data-bs-toggle="tab" data-bs-target="#pane-call" type="button" role="tab">Calls</button></li>
+            <li class="nav-item" role="presentation"><button class="nav-link" id="tab-meeting" data-bs-toggle="tab" data-bs-target="#pane-meeting" type="button" role="tab">Meetings</button></li>
+            <li class="nav-item" role="presentation"><button class="nav-link" id="tab-email" data-bs-toggle="tab" data-bs-target="#pane-email" type="button" role="tab">Emails</button></li>
+            <li class="nav-item" role="presentation"><button class="nav-link" id="tab-followup" data-bs-toggle="tab" data-bs-target="#pane-followup" type="button" role="tab">Follow-ups</button></li>
+          </ul>
+          <div class="tab-content" id="atividadesTabsContent"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal fade" id="atividadeModal" tabindex="-1" aria-labelledby="atividadeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content bg-dark text-white">
+        <div class="modal-header border-0">
+          <h5 class="modal-title" id="atividadeModalLabel">Nova Atividade</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <div class="modal-body">
+          <form id="atividadeForm" class="row g-3 needs-validation" novalidate>
+            <div class="col-md-6">
+              <label class="form-label">Tipo</label>
+              <select name="tipo" class="form-select" required>
+                <option value="">Selecione</option>
+                <option value="call">Call</option>
+                <option value="meeting">Meeting</option>
+                <option value="email">Email</option>
+                <option value="followup">Follow-up</option>
+              </select>
+              <div class="invalid-feedback">Escolha o tipo de atividade.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Cliente</label>
+              <input type="text" name="cliente" class="form-control" required>
+              <div class="invalid-feedback">Informe o cliente.</div>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Título</label>
+              <input type="text" name="titulo" class="form-control" required>
+              <div class="invalid-feedback">Informe o título da atividade.</div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Horário</label>
+              <input type="time" name="horario" class="form-control" required>
+              <div class="invalid-feedback">Informe o horário.</div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Prazo</label>
+              <input type="text" name="prazo" class="form-control" placeholder="Hoje / Amanhã" required>
+              <div class="invalid-feedback">Informe o prazo.</div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Status</label>
+              <select name="status" class="form-select" required>
+                <option value="">Selecione</option>
+                <option>Pendente</option>
+                <option>Agendada</option>
+                <option>Concluída</option>
+              </select>
+              <div class="invalid-feedback">Escolha o status.</div>
+            </div>
+            <div class="col-12 text-end">
+              <button type="button" class="btn btn-outline-light me-2" data-bs-dismiss="modal">Cancelar</button>
+              <button type="submit" class="btn btn-brand">Salvar atividade</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+  <script src="db.js"></script>
+  <script src="tema.js"></script>
+  <script src="menu.js"></script>
+  <script src="modals.js"></script>
+  <script src="app.js"></script>
+  <script>
+    const atividadeLabels = {
+      call: { icon: 'bi-telephone', label: 'Ligações' },
+      meeting: { icon: 'bi-calendar-event', label: 'Reuniões' },
+      email: { icon: 'bi-envelope', label: 'Emails' },
+      followup: { icon: 'bi-arrow-repeat', label: 'Follow-ups' }
+    };
+
+    const createActivityCard = (atividade) => `
+      <div class="card-glass p-3 mb-3">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div>
+            <span class="badge ${atividade.tipo}">${atividade.tipo}</span>
+            <h6 class="mt-2 mb-1">${atividade.titulo}</h6>
+            <p class="small text-muted mb-1">${atividade.cliente}</p>
+          </div>
+          <div class="text-end small text-muted">
+            <div>${atividade.horario}</div>
+            <div>${atividade.prazo}</div>
+          </div>
+        </div>
+        <div class="small text-secondary">Status: ${atividade.status}</div>
+      </div>
+    `;
+
+    const renderAtividades = () => {
+      const atividades = DB.Atividades.getAll();
+      const tabContent = document.getElementById('atividadesTabsContent');
+      tabContent.innerHTML = ['call','meeting','email','followup'].map((tipo, index) => {
+        const items = atividades.filter(item => item.tipo === tipo);
+        const content = items.length ? items.map(createActivityCard).join('') : '<div class="text-muted">Nenhuma atividade nessa categoria.</div>';
+        return `
+          <div class="tab-pane fade ${index === 0 ? 'show active' : ''}" id="pane-${tipo}" role="tabpanel">
+            ${content}
+          </div>
+        `;
+      }).join('');
+    };
+
+    const atividadeForm = document.getElementById('atividadeForm');
+    if (atividadeForm) {
+      atividadeForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        atividadeForm.classList.add('was-validated');
+        if (!atividadeForm.checkValidity()) return;
+        const data = new FormData(atividadeForm);
+        DB.Atividades.save({
+          tipo: data.get('tipo'),
+          cliente: data.get('cliente'),
+          titulo: data.get('titulo'),
+          horario: data.get('horario'),
+          prazo: data.get('prazo'),
+          status: data.get('status')
+        });
+        renderAtividades();
+        ModalManager.close('#atividadeModal');
+        ModalManager.resetForm('#atividadeForm');
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', renderAtividades);
+  </script>
+</body>
+</html>

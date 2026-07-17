@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRM Executivo</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="estilos.css" rel="stylesheet">
+</head>
+<body>
+  <div class="d-flex">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a class="logo-link" href="CRM.html">
+          <div class="logo-mark"><i class="bi bi-speedometer2"></i></div>
+          <div>
+            <div class="fw-bold">CRM</div>
+            <small class="text-muted">Inteligência Executiva</small>
+          </div>
+        </a>
+      </div>
+      <nav class="nav flex-column p-3">
+        <a class="nav-link" href="CRM.html"><i class="bi bi-house-door"></i>Dashboard</a>
+        <a class="nav-link" href="clientes.html"><i class="bi bi-people"></i>Clientes</a>
+        <a class="nav-link" href="oportunidades.html"><i class="bi bi-graph-up"></i>Oportunidades</a>
+        <a class="nav-link" href="atividades.html"><i class="bi bi-calendar-check"></i>Atividades</a>
+        <a class="nav-link" href="negocios.html"><i class="bi bi-kanban"></i>Negócios</a>
+        <a class="nav-link" href="emails.html"><i class="bi bi-envelope"></i>Emails</a>
+        <a class="nav-link" href="relatorios.html"><i class="bi bi-bar-chart"></i>Relatórios</a>
+        <a class="nav-link" href="configuracoes.html"><i class="bi bi-gear"></i>Configurações</a>
+      </nav>
+    </aside>
+    <div class="flex-grow-1 min-vh-100">
+      <header class="topbar position-relative">
+        <div class="search-box position-relative w-100 me-3">
+          <input id="globalSearch" type="search" class="form-control" placeholder="Buscar clientes, oportunidades, negócios..." autocomplete="off">
+          <div id="searchResults"></div>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+          <button id="toggleMenu" class="btn btn-sm btn-outline-light"><i class="bi bi-list"></i></button>
+          <button class="btn btn-brand btn-sm"><i class="bi bi-plus-lg"></i> Novo</button>
+          <button class="btn btn-outline-light btn-sm"><i class="bi bi-bell"></i></button>
+          <div class="avatar-circle">GM</div>
+        </div>
+      </header>
+      <main class="p-4">
+        <div class="row g-4 mb-4">
+          <div class="col-lg-3">
+            <div class="card-glass p-4">
+              <small class="text-muted">Clientes</small>
+              <h3 id="metricClients" class="mt-2">0</h3>
+              <p class="mb-0 text-muted">Cadastros ativos no CRM.</p>
+            </div>
+          </div>
+          <div class="col-lg-3">
+            <div class="card-glass p-4">
+              <small class="text-muted">Oportunidades</small>
+              <h3 id="metricOpportunities" class="mt-2">0</h3>
+              <p class="mb-0 text-muted">Leads em qualificação.</p>
+            </div>
+          </div>
+          <div class="col-lg-3">
+            <div class="card-glass p-4">
+              <small class="text-muted">Negócios em pipeline</small>
+              <h3 id="metricPipeline" class="mt-2">0</h3>
+              <p class="mb-0 text-muted">Propostas em andamento.</p>
+            </div>
+          </div>
+          <div class="col-lg-3">
+            <div class="card-glass p-4">
+              <small class="text-muted">Receita projetada</small>
+              <h3 id="metricRevenue" class="mt-2">R$ 0</h3>
+              <p class="mb-0 text-muted">Valor estimado no funil.</p>
+            </div>
+          </div>
+        </div>
+        <div class="row g-4">
+          <div class="col-xl-8">
+            <div class="card-glass p-4 h-100">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">Painel de vendas</h5>
+                <span class="text-muted">Atualizado em tempo real</span>
+              </div>
+              <canvas id="chartSales" height="220"></canvas>
+            </div>
+          </div>
+          <div class="col-xl-4">
+            <div class="card-glass p-4 mb-4">
+              <h5>Prioridades do dia</h5>
+              <ul id="listPriorities" class="list-unstyled mt-3"></ul>
+            </div>
+            <div class="card-glass p-4">
+              <h5>Novos clientes</h5>
+              <ul id="listNewClients" class="list-unstyled mt-3"></ul>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="db.js"></script>
+  <script src="tema.js"></script>
+  <script src="menu.js"></script>
+  <script src="modals.js"></script>
+  <script src="app.js"></script>
+  <script>
+    const renderDashboard = () => {
+      const clientes = DB.Clientes.getAll();
+      const oportunidades = DB.Oportunidades.getAll();
+      const negocios = DB.Negocios.getAll();
+      const receita = negocios.reduce((sum, item) => sum + Number(item.valor || 0), 0);
+
+      document.getElementById('metricClients').textContent = clientes.length;
+      document.getElementById('metricOpportunities').textContent = oportunidades.length;
+      document.getElementById('metricPipeline').textContent = negocios.length;
+      document.getElementById('metricRevenue').textContent = `R$ ${receita.toLocaleString('pt-BR')}`;
+
+      const priorities = oportunidades
+        .filter(item => item.prioridade === 'Alta')
+        .slice(0, 5)
+        .map(item => `<li class="mb-3"><strong>${item.cliente}</strong><br><small class="text-muted">${item.tipo} — ${item.origem}</small></li>`);
+      document.getElementById('listPriorities').innerHTML = priorities.join('') || '<li class="text-muted">Sem prioridades urgentes.</li>';
+
+      const newClients = clientes.slice(-3).map(item => `<li class="mb-3"><strong>${item.nome}</strong><br><small class="text-muted">${item.segmento} • ${item.fonte}</small></li>`);
+      document.getElementById('listNewClients').innerHTML = newClients.join('') || '<li class="text-muted">Sem novos clientes recentes.</li>';
+
+      const ctx = document.getElementById('chartSales').getContext('2d');
+      const chartData = {
+        labels: ['Prospecção', 'Proposta', 'Negociação', 'Ganho', 'Perdido'],
+        datasets: [{
+          label: 'Negócios em cada etapa',
+          data: [
+            negocios.filter(item => item.etapa === 'Prospecção').length,
+            negocios.filter(item => item.etapa === 'Proposta').length,
+            negocios.filter(item => item.etapa === 'Negociação').length,
+            negocios.filter(item => item.etapa === 'Ganho').length,
+            negocios.filter(item => item.etapa === 'Perdido').length
+          ],
+          backgroundColor: ['#60a5fa', '#38bdf8', '#818cf8', '#7c3aed', '#f97316']
+        }]
+      };
+      new Chart(ctx, {
+        type: 'bar',
+        data: chartData,
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false } },
+            y: { beginAtZero: true, ticks: { color: 'rgba(255,255,255,0.8)' } }
+          }
+        }
+      });
+    };
+
+    document.addEventListener('DOMContentLoaded', renderDashboard);
+  </script>
+</body>
+</html>

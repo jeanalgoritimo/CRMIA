@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Relatórios - CRM Executivo</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="estilos.css" rel="stylesheet">
+</head>
+<body>
+  <div class="d-flex">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a class="logo-link" href="CRM.html">
+          <div class="logo-mark"><i class="bi bi-speedometer2"></i></div>
+          <div>
+            <div class="fw-bold">CRM</div>
+            <small class="text-muted">Inteligência Executiva</small>
+          </div>
+        </a>
+      </div>
+      <nav class="nav flex-column p-3">
+        <a class="nav-link" href="CRM.html"><i class="bi bi-house-door"></i>Dashboard</a>
+        <a class="nav-link" href="clientes.html"><i class="bi bi-people"></i>Clientes</a>
+        <a class="nav-link" href="oportunidades.html"><i class="bi bi-graph-up"></i>Oportunidades</a>
+        <a class="nav-link" href="atividades.html"><i class="bi bi-calendar-check"></i>Atividades</a>
+        <a class="nav-link" href="negocios.html"><i class="bi bi-kanban"></i>Negócios</a>
+        <a class="nav-link" href="emails.html"><i class="bi bi-envelope"></i>Emails</a>
+        <a class="nav-link" href="relatorios.html"><i class="bi bi-bar-chart"></i>Relatórios</a>
+        <a class="nav-link" href="configuracoes.html"><i class="bi bi-gear"></i>Configurações</a>
+      </nav>
+    </aside>
+    <div class="flex-grow-1 min-vh-100">
+      <header class="topbar position-relative">
+        <div class="search-box position-relative w-100 me-3">
+          <input id="globalSearch" type="search" class="form-control" placeholder="Buscar clientes, oportunidades, negócios..." autocomplete="off">
+          <div id="searchResults"></div>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+          <button id="toggleMenu" class="btn btn-sm btn-outline-light"><i class="bi bi-list"></i></button>
+          <button class="btn btn-brand btn-sm"><i class="bi bi-funnel"></i> Filtrar</button>
+          <button class="btn btn-outline-light btn-sm"><i class="bi bi-bell"></i></button>
+          <div class="avatar-circle">GM</div>
+        </div>
+      </header>
+      <main class="p-4">
+        <div class="mb-4">
+          <h3>Painel Analítico</h3>
+          <p class="text-muted mb-0">Visão de conversão e previsibilidade com base no histórico do pipeline.</p>
+        </div>
+        <div class="row g-4">
+          <div class="col-xl-6">
+            <div class="card-glass p-4">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5>Faturamento mensal</h5>
+                <span class="text-muted">Estimativa</span>
+              </div>
+              <canvas id="chartRevenue" height="220"></canvas>
+            </div>
+          </div>
+          <div class="col-xl-6">
+            <div class="card-glass p-4 mb-4">
+              <h5>Taxa de conversão</h5>
+              <canvas id="chartConversion" height="220"></canvas>
+            </div>
+            <div class="card-glass p-4">
+              <h5>Motivos de perda</h5>
+              <ul id="lossReasons" class="list-unstyled mt-3"></ul>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="db.js"></script>
+  <script src="tema.js"></script>
+  <script src="menu.js"></script>
+  <script src="modals.js"></script>
+  <script src="app.js"></script>
+  <script>
+    const caminhos = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun'];
+    const renderReports = () => {
+      const negocios = DB.Negocios.getAll();
+      const ganho = negocios.filter(item => item.etapa === 'Ganho').length;
+      const perdido = negocios.filter(item => item.etapa === 'Perdido').length;
+      const taxa = negocios.length ? Math.round((ganho / negocios.length) * 100) : 0;
+
+      const ctxRevenue = document.getElementById('chartRevenue').getContext('2d');
+      new Chart(ctxRevenue, {
+        type: 'line',
+        data: {
+          labels: caminhos,
+          datasets: [{
+            label: 'Faturamento projetado',
+            data: [42000, 48000, 52000, 55000, 61000, 63000],
+            borderColor: '#38bdf8',
+            backgroundColor: 'rgba(56, 189, 248, 0.18)',
+            fill: true,
+            tension: 0.35
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { display: false } },
+          scales: { x: { ticks: { color: '#cbd5e1' } }, y: { ticks: { color: '#cbd5e1' } } }
+        }
+      });
+
+      const ctxConversion = document.getElementById('chartConversion').getContext('2d');
+      new Chart(ctxConversion, {
+        type: 'doughnut',
+        data: {
+          labels: ['Ganho', 'Perdido', 'Em aberto'],
+          datasets: [{
+            data: [ganho, perdido, negocios.length - ganho - perdido],
+            backgroundColor: ['#22c55e', '#f97316', '#6366f1']
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { labels: { color: '#cbd5e1' } } }
+        }
+      });
+
+      const reasons = ['Preço', 'Timing', 'Prioridade', 'Concorrência'];
+      document.getElementById('lossReasons').innerHTML = reasons.map(reason => `<li class="mb-3"><strong>${reason}</strong><div class="progress" style="height: 10px;"><div class="progress-bar bg-brand" role="progressbar" style="width: ${Math.floor(Math.random() * 35) + 20}%"></div></div></li>`).join('');
+    };
+
+    document.addEventListener('DOMContentLoaded', renderReports);
+  </script>
+</body>
+</html>

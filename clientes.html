@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clientes - CRM Executivo</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="estilos.css" rel="stylesheet">
+</head>
+<body>
+  <div class="d-flex">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <a class="logo-link" href="CRM.html">
+          <div class="logo-mark"><i class="bi bi-speedometer2"></i></div>
+          <div>
+            <div class="fw-bold">CRM</div>
+            <small class="text-muted">Inteligência Executiva</small>
+          </div>
+        </a>
+      </div>
+      <nav class="nav flex-column p-3">
+        <a class="nav-link" href="CRM.html"><i class="bi bi-house-door"></i>Dashboard</a>
+        <a class="nav-link" href="clientes.html"><i class="bi bi-people"></i>Clientes</a>
+        <a class="nav-link" href="oportunidades.html"><i class="bi bi-graph-up"></i>Oportunidades</a>
+        <a class="nav-link" href="atividades.html"><i class="bi bi-calendar-check"></i>Atividades</a>
+        <a class="nav-link" href="negocios.html"><i class="bi bi-kanban"></i>Negócios</a>
+        <a class="nav-link" href="emails.html"><i class="bi bi-envelope"></i>Emails</a>
+        <a class="nav-link" href="relatorios.html"><i class="bi bi-bar-chart"></i>Relatórios</a>
+        <a class="nav-link" href="configuracoes.html"><i class="bi bi-gear"></i>Configurações</a>
+      </nav>
+    </aside>
+    <div class="flex-grow-1 min-vh-100">
+      <header class="topbar position-relative">
+        <div class="search-box position-relative w-100 me-3">
+          <input id="globalSearch" type="search" class="form-control" placeholder="Buscar clientes, oportunidades, negócios..." autocomplete="off">
+          <div id="searchResults"></div>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+          <button id="toggleMenu" class="btn btn-sm btn-outline-light"><i class="bi bi-list"></i></button>
+          <button type="button" class="btn btn-brand btn-sm" data-bs-toggle="modal" data-bs-target="#clienteModal"><i class="bi bi-plus-lg"></i> Cliente</button>
+          <button class="btn btn-outline-light btn-sm"><i class="bi bi-bell"></i></button>
+          <div class="avatar-circle">GM</div>
+        </div>
+      </header>
+      <main class="p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+          <div>
+            <h3>Gestão de Contatos</h3>
+            <p class="text-muted mb-0">Base centralizada de clientes com filtros e cadastro rápido.</p>
+          </div>
+          <button class="btn btn-outline-light" data-bs-toggle="modal" data-bs-target="#clienteModal"><i class="bi bi-plus-lg"></i> Novo cliente</button>
+        </div>
+        <div class="card-glass p-4">
+          <div class="table-responsive">
+            <table class="table table-borderless table-hover align-middle text-white mb-0">
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>Email</th>
+                  <th>Telefone</th>
+                  <th>Segmento</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="clientesTableBody"></tbody>
+            </table>
+          </div>
+          <nav class="mt-4" aria-label="Paginação de clientes">
+            <ul id="clientesPagination" class="pagination pagination-sm mb-0"></ul>
+          </nav>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal fade" id="clienteModal" tabindex="-1" aria-labelledby="clienteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content bg-dark text-white">
+        <div class="modal-header border-0">
+          <h5 class="modal-title" id="clienteModalLabel">Novo Cliente</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <div class="modal-body">
+          <form id="clienteForm" class="row g-3 needs-validation" novalidate>
+            <div class="col-md-6">
+              <label class="form-label">Nome completo</label>
+              <input type="text" name="nome" class="form-control" required>
+              <div class="invalid-feedback">Informe o nome do cliente.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Email</label>
+              <input type="email" name="email" class="form-control" required>
+              <div class="invalid-feedback">Informe um email válido.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Telefone</label>
+              <input type="text" name="telefone" class="form-control" required>
+              <div class="invalid-feedback">Informe um telefone.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Segmento</label>
+              <input type="text" name="segmento" class="form-control" required>
+              <div class="invalid-feedback">Informe o segmento do cliente.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Fonte</label>
+              <select name="fonte" class="form-select" required>
+                <option value="">Selecione</option>
+                <option>WhatsApp</option>
+                <option>Site</option>
+                <option>Indicação</option>
+              </select>
+              <div class="invalid-feedback">Escolha a fonte de contato.</div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Status</label>
+              <select name="status" class="form-select" required>
+                <option value="">Selecione</option>
+                <option value="active">Ativo</option>
+                <option value="inactive">Inativo</option>
+                <option value="premium">Premium</option>
+              </select>
+              <div class="invalid-feedback">Selecione o status do cliente.</div>
+            </div>
+            <div class="col-12 text-end">
+              <button type="button" class="btn btn-outline-light me-2" data-bs-dismiss="modal">Cancelar</button>
+              <button type="submit" class="btn btn-brand">Salvar cliente</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+  <script src="db.js"></script>
+  <script src="tema.js"></script>
+  <script src="menu.js"></script>
+  <script src="modals.js"></script>
+  <script src="app.js"></script>
+  <script>
+    const clientesPorPagina = 5;
+    let paginaAtual = 1;
+
+    const renderClientes = () => {
+      const clientes = DB.Clientes.getAll();
+      const inicio = (paginaAtual - 1) * clientesPorPagina;
+      const pagina = clientes.slice(inicio, inicio + clientesPorPagina);
+      const tbody = document.getElementById('clientesTableBody');
+      const pagination = document.getElementById('clientesPagination');
+
+      tbody.innerHTML = pagina.map(cliente => `
+        <tr>
+          <td>${cliente.nome}</td>
+          <td>${cliente.email}</td>
+          <td>${cliente.telefone}</td>
+          <td>${cliente.segmento}</td>
+          <td><span class="badge ${cliente.status === 'active' ? 'badge-active' : cliente.status === 'premium' ? 'badge-premium' : 'badge-inactive'}">${cliente.status === 'active' ? 'Ativo' : cliente.status === 'premium' ? 'Premium' : 'Inativo'}</span></td>
+        </tr>
+      `).join('');
+
+      tbody.innerHTML = tbody.innerHTML || '<tr><td colspan="5" class="text-muted">Nenhum cliente cadastrado.</td></tr>';
+
+      const totalPaginas = Math.max(1, Math.ceil(clientes.length / clientesPorPagina));
+      pagination.innerHTML = Array.from({ length: totalPaginas }, (_, index) => `
+        <li class="page-item ${paginaAtual === index + 1 ? 'active' : ''}"><button type="button" class="page-link">${index + 1}</button></li>
+      `).join('');
+
+      pagination.querySelectorAll('.page-item button').forEach((button, index) => {
+        button.addEventListener('click', () => {
+          paginaAtual = index + 1;
+          renderClientes();
+        });
+      });
+    };
+
+    const clienteForm = document.getElementById('clienteForm');
+    if (clienteForm) {
+      clienteForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        clienteForm.classList.add('was-validated');
+        if (!clienteForm.checkValidity()) return;
+
+        const formData = new FormData(clienteForm);
+        const cliente = {
+          nome: formData.get('nome'),
+          email: formData.get('email'),
+          telefone: formData.get('telefone'),
+          segmento: formData.get('segmento'),
+          fonte: formData.get('fonte'),
+          status: formData.get('status')
+        };
+        DB.Clientes.save(cliente);
+        renderClientes();
+        ModalManager.close('#clienteModal');
+        ModalManager.resetForm('#clienteForm');
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', renderClientes);
+  </script>
+</body>
+</html>
